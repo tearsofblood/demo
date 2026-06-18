@@ -1,0 +1,93 @@
+library(stargazer)
+library(readxl)
+
+#MYL
+
+MYL <- read_excel("E:/Dropbox/725/projects/frcst/MYL.xlsx")
+close<-(MYL$'Close')
+adj.close<-(MYL$'Adj Close')
+close<-ts(close)
+adj.close<-ts(adj.close)
+close.lag1<-lag(close,-1)
+adj.close.lag1<-lag(adj.close,-1)
+return<-diff(adj.close,1)
+return.lag1<-lag(return,-1)
+returnframe<-data.frame(cbind(return,return.lag1))
+
+#Here I'm also getting rid of the last year, just to be able to look at the prediction as it was made a year ago
+
+returnframe<-returnframe[-c(1:1,302:314),]
+
+#Return regression
+
+return.ar1<-lm(returnframe$return~returnframe$return.lag1)
+summary(return.ar1)
+
+#Price regression
+
+priceframe<-data.frame(cbind(close,close.lag1))
+priceframe<-priceframe[-c(1:1,302:315),]
+price.ar1<-lm(priceframe$close~priceframe$close.lag1)
+summary(price.ar1)
+
+#Adding index return
+
+X_GSPC <- read_excel("E:/Dropbox/725/projects/frcst/data/^GSPC.xlsx")
+adj.ind.close<-(X_GSPC$'Adj Close')
+adj.ind.close<-ts(adj.ind.close)
+adj.ind.close.lag1<-lag(adj.ind.close,-1)
+ind.return<-diff(adj.ind.close,1)
+ind.return.lag1<-lag(ind.return,-1)
+ind.returnframe<-data.frame(cbind(ind.return,ind.return.lag1))
+ind.returnframe<-ind.returnframe[-c(1:1,302:313),]
+
+#Regressing
+
+return.ind<-lm(returnframe$return~ind.returnframe$ind.return)
+summary(return.ind)
+
+
+#The same for OXLC
+
+OXLC <- read_excel("E:/Dropbox/725/projects/frcst/OXLC.xlsx")
+close<-(OXLC$'Close')
+adj.close<-(OXLC$'Adj Close')
+close<-ts(close)
+adj.close<-ts(adj.close)
+close.lag1<-lag(close,-1)
+adj.close.lag1<-lag(adj.close,-1)
+return<-diff(adj.close,1)
+return.lag1<-lag(return,-1)
+returnframe<-data.frame(cbind(return,return.lag1))
+
+#Here I'm also getting rid of the last year, just to be able to look at the prediction as it was made a year ago
+
+returnframe<-returnframe[-c(1:1,302:314),]
+
+#Return regression
+
+return.ar1<-lm(returnframe$return~returnframe$return.lag1)
+summary(return.ar1)
+
+#Price regression
+
+priceframe<-data.frame(cbind(close,close.lag1))
+priceframe<-priceframe[-c(1:1,302:315),]
+price.ar1<-lm(priceframe$close~priceframe$close.lag1)
+summary(price.ar1)
+
+#Adding index return
+
+X_GSPC <- read_excel("E:/Dropbox/725/projects/frcst/data/^GSPC.xlsx")
+adj.ind.close<-(X_GSPC$'Adj Close')
+adj.ind.close<-ts(adj.ind.close)
+adj.ind.close.lag1<-lag(adj.ind.close,-1)
+ind.return<-diff(adj.ind.close,1)
+ind.return.lag1<-lag(ind.return,-1)
+ind.returnframe<-data.frame(cbind(ind.return,ind.return.lag1))
+ind.returnframe<-ind.returnframe[-c(1:1,302:313),]
+
+#Regressing
+
+return.ind<-lm(returnframe$return~ind.returnframe$ind.return)
+summary(return.ind)
