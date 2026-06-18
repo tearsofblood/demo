@@ -1,0 +1,116 @@
+%web_drop_table(WORK.IMPORT);
+
+FILENAME REFFILE '/home/u63548308/DAclass/football.csv';
+
+PROC IMPORT DATAFILE=REFFILE
+	DBMS=CSV
+	OUT=football;
+	GETNAMES=YES;
+RUN;
+
+PROC CONTENTS DATA=football; RUN;
+
+%web_open_table(WORK.IMPORT);
+
+proc sgscatter data=football;
+matrix _numeric_;
+title "Football Scatterplot";
+run;
+proc corr data=football;
+title "Correlation matrix";
+run;
+
+proc reg data=football;
+model distance = Hang StrR StrL FlexR FlexL StrT /VIF;
+run;
+
+proc reg data=football;
+model distance = Hang StrR StrL FlexR FlexL StrT /ss1 ss2 pcorr1 pcorr2;
+run;
+
+proc reg data=football;
+model distance = FlexR;
+run;
+
+proc reg data=football;
+model distance = StrR FlexR StrT;
+TEST1: test StrR=0, FlexR=0;
+run;
+
+proc reg data=football;
+model distance = StrR StrT;
+TEST1: test StrR=0;
+run;
+
+proc reg data=football;
+model distance = StrR FlexR StrT;
+run;
+proc reg data=football;
+model distance = StrR StrT;
+run;
+proc reg data=football;
+model distance = StrR StrT/clb cli clm alpha=.1;
+id StrR StrT;
+run;
+
+%web_drop_table(WORK.IMPORT);
+
+FILENAME REFFILE '/home/u63548308/DAclass/cancer.csv';
+
+PROC IMPORT DATAFILE=REFFILE
+	DBMS=CSV
+	OUT=cancer;
+	GETNAMES=YES;
+RUN;
+
+PROC CONTENTS DATA=cancer; RUN;
+
+%web_open_table(WORK.IMPORT);
+
+proc sgscatter data=cancer;
+matrix _numeric_;
+title "Cancer Scatterplot";
+run;
+
+proc corr data=cancer;
+title "Correlation matrix";
+run;
+
+
+proc reg data=cancer;
+model cancer_mortality = incidenceRate income poverty age married_percentage below_high_school high_school_education college_education gov_health_coverage married_households birth_rate
+/selection = rsquare adjrsq cp aic sbc b best=1; 
+run;
+
+
+proc reg data=cancer;
+model cancer_mortality = incidenceRate income poverty age married_percentage below_high_school high_school_education college_education gov_health_coverage married_households birth_rate; 
+run;
+proc reg data=cancer;
+model cancer_mortality = incidenceRate income age below_high_school high_school_education college_education gov_health_coverage married_households birth_rate; 
+run;
+proc reg data=cancer;
+model cancer_mortality = incidenceRate income below_high_school high_school_education college_education married_households; 
+run;
+
+
+proc reg data=cancer outest=fits1 press;
+model cancer_mortality = incidenceRate income poverty age married_percentage below_high_school high_school_education college_education gov_health_coverage married_households birth_rate;  
+run;
+
+proc reg data=cancer outest=fits2 press;
+model cancer_mortality = incidenceRate income age below_high_school high_school_education college_education gov_health_coverage married_households birth_rate; 
+run;
+
+proc reg data=cancer outest=fits3 press;
+model cancer_mortality = incidenceRate income below_high_school high_school_education college_education married_households; 
+run;
+
+proc print data=fits1;
+run;
+
+proc print data=fits2;
+run;
+
+proc print data=fits3;
+run;
