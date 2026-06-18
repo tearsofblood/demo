@@ -1,0 +1,85 @@
+%web_drop_table(WORK.IMPORT);
+FILENAME REFFILE '/home/u63548308/DAclass/cancerdaf.csv';
+PROC IMPORT DATAFILE=REFFILE
+	DBMS=CSV
+	OUT=cancer;
+	GETNAMES=YES;
+RUN;
+PROC CONTENTS DATA=cancer; RUN;
+
+%web_open_table(WORK.IMPORT);
+
+proc reg data=cancer;
+model cancer_mortality=age below_high_school birth_rate college_education gov_health_coverage high_school_education incidenceRate income married_households married_percentage poverty
+/selection=forward slentry=.15 slstay=.15;
+run;
+
+proc reg data=cancer;
+model cancer_mortality=incidenceRate income high_school_education married_percentage below_high_school college_education birth_rate married_households;
+
+proc reg data=cancer;
+model cancer_mortality=age below_high_school birth_rate college_education gov_health_coverage high_school_education incidenceRate income married_households married_percentage poverty
+/selection=backward slentry=.15 slstay=.15;
+run;
+
+proc reg data=cancer;
+model cancer_mortality=age below_high_school birth_rate college_education gov_health_coverage high_school_education incidenceRate income married_households;
+run;
+
+proc reg data=cancer;
+model cancer_mortality=age below_high_school birth_rate college_education gov_health_coverage high_school_education incidenceRate income married_households married_percentage poverty
+/selection=stepwise slentry=.15 slstay=.15;
+run;
+
+proc reg data=cancer;
+model cancer_mortality=age below_high_school birth_rate college_education gov_health_coverage high_school_education incidenceRate income married_households;
+run;
+
+proc reg data=cancer;
+model cancer_mortality=age below_high_school birth_rate college_education gov_health_coverage high_school_education incidenceRate income married_households married_percentage poverty
+/partial;
+run;
+quit;
+
+proc reg data=cancer;
+model cancer_mortality=age below_high_school birth_rate college_education gov_health_coverage high_school_education incidenceRate income married_households married_percentage poverty
+/r influence; 
+output out=diag h=leverage rstudent=studres cookd=cookd dffits=dffits;
+run;
+quit;
+
+proc sort data=diag;
+by descending leverage;
+run;
+
+proc print data=diag;
+run;
+
+proc sort data=diag;
+by descending studres;
+run;
+
+proc print data=diag;
+run;
+
+proc sort data=diag;
+by descending cookd;
+run;
+
+proc print data=diag;
+run;
+
+proc sort data=diag;
+by descending dffits;
+run;
+
+proc print data=diag;
+run;
+
+ods graphics on;
+proc reg data=cancer plot(label)=(CooksD RStudentByLeverage DFFITS DFBETAS);
+model cancer_mortality=age below_high_school birth_rate college_education gov_health_coverage high_school_education incidenceRate income married_households married_percentage poverty
+/influence;
+output out=diag h=leverage rstudent=studdelresid dffits=dffits cookd=cooksd;
+run;
+ods graphics off;
