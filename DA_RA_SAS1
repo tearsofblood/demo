@@ -1,0 +1,146 @@
+Data temp;
+input Month $ C @@;
+datalines;
+Jan 15.5 Feb 12.3 Mar 18.9 Apr 20.4 May 29.8 Jun 34.1 Jul 38.2 Aug 39.3 Sep 33.3 Oct 25.2 Nov 21.7 Dec 17.4
+;
+
+Data temp1;
+set temp;
+F=9/5*C+32;
+run;
+
+proc means data=temp1;
+var C F;
+run;
+
+FILENAME REFFILE '/home/u63548308/DAclass/data_inform.csv';
+
+PROC IMPORT DATAFILE=REFFILE
+	DBMS=CSV
+	OUT=covid;
+	GETNAMES=YES;
+RUN;
+
+PROC CONTENTS DATA=covid;
+
+RUN;
+
+
+goptions reset=all colors=(red);
+proc gplot data=covid;
+plot Covid_severity*governance;
+title "Plot 1: Scatterplot for Covid Severity and Governance";
+run;
+quit;
+
+goptions reset=all colors=(blue);
+proc gplot data=covid;
+plot Covid_severity*covid_19_lack_of_coping_capacit;
+title "Plot 2: Scatterplot for Covid Severity and Lack of Coping Capacity";
+run;
+quit;
+
+goptions reset=all colors=(green);
+proc gplot data=covid;
+plot Covid_severity*vulnerable_groups;
+title "Plot 3: Scatterplot for Covid Severity and Health Condition";
+run;
+quit;
+
+proc reg data=covid;
+model Covid_severity=governance; 
+output out=m1 p=pred r=resid;
+run;
+
+proc reg data=covid;
+model Covid_severity=covid_19_lack_of_coping_capacit; 
+output out=m2 p=pred r=resid;
+run;
+
+proc reg data=covid;
+model Covid_severity=vulnerable_groups; 
+output out=m3 p=pred r=resid;
+run;
+
+
+proc univariate data=m1;
+var resid;
+qqplot resid;
+run;
+
+proc univariate data=m2;
+var resid;
+qqplot resid;
+run;
+
+proc univariate data=m3;
+var resid;
+qqplot resid;
+run;
+
+
+data ci;
+input predicted SE;
+datalines;
+2.57685 0.1101
+0.4969 0.02734
+;
+
+data bonf;
+set ci;
+LB_bonf = predicted-tinv(1-.025/4,180)*SE;
+UB_bonf = predicted+tinv(1-.025/4,180)*SE;
+
+run;
+proc print data=bonf;
+run;
+
+
+FILENAME REFFILE '/home/u63548308/DAclass/housing.csv';
+
+PROC IMPORT DATAFILE=REFFILE
+	DBMS=CSV
+	OUT=housing;
+	GETNAMES=YES;
+RUN;
+
+PROC CONTENTS DATA=housing; RUN;
+
+
+proc gplot data=housing;
+plot medv*crime;
+title "Housing";
+run;
+quit;
+
+
+proc reg data=housing;
+model medv=crime; 
+output out=m4 p=pred r=resid;
+run;
+
+
+proc univariate data=m4;
+var resid;
+qqplot resid;
+run;
+
+
+data logtransh; set housing;
+logmedv=log(medv);
+proc print data=logtransh;
+run;
+
+proc reg data=logtransh;
+model logmedv=crime; 
+output out=m5 p=pred r=resid;
+run;
+
+proc univariate data=m5;
+var resid;
+qqplot resid;
+run;
+
+proc transreg data=housing;
+model boxcox(medv)=identity(crime);
+run;
